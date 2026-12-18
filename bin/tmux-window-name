@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -eu
+
+pid="$1"
+child=$(pgrep -P "$pid" | head -n 1) || true
+child="${child:-$pid}"
+
+cmdline="/proc/$child/cmdline"
+[[ -r "$cmdline" ]] || exit 0
+
+mapfile -d '' -t argv < "$cmdline"
+((${#argv[@]} > 0)) || exit 0
+
+name="${argv[0]##*/}"
+name="${name#-}"
+
+for a in "${argv[@]:1}"; do
+  if [[ "$a" != -* ]]; then
+    arg="$a"
+    break
+  fi
+done
+arg="${arg:-${argv[1]-}}"
+
+arg="${arg##*/}"
+((${#arg} > 20)) && arg="${arg:0:20}…"
+
+printf '%s' "$name"
+[[ -n "$arg" ]] && printf ' %s' "$arg" || true
