@@ -22,8 +22,17 @@ for a in "${argv[@]:1}"; do
 done
 arg="${arg:-${argv[1]-}}"
 
+if [[ -z "$arg" ]] && [[ "$name" == "zsh" ]] ; then
+  cwd="$(readlink "/proc/$pid/cwd")"
+  [[ "$cwd" == "$HOME" ]] && cwd='home'
+  arg="$cwd"
+  name=">"
+else
+  name="$name "
+fi
+
 arg="${arg##*/}"
 ((${#arg} > 20)) && arg="${arg:0:20}…"
 
-printf '%s' "$name"
-[[ -n "$arg" ]] && printf ' %s' "$arg" || true
+printf "$name"
+printf "$arg"
