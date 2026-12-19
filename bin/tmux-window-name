@@ -22,11 +22,14 @@ for a in "${argv[@]:1}"; do
 done
 arg="${arg:-${argv[1]-}}"
 
-if [[ -z "$arg" ]] && [[ "$name" == "zsh" ]] ; then
-  cwd="$(readlink "/proc/$pid/cwd")"
-  [[ "$cwd" == "$HOME" ]] && cwd='home'
-  arg="$cwd"
+if [[ "$name" == "vim" ]] ; then
+  name='v '
+elif [[ "$name" == 'ssh' ]] && [[ -n "$arg" ]] ; then
+  name=''
+elif [[ "$name" == "zsh" ]] && [[ -z "$arg" ]] ; then
   name=">"
+  arg="$(readlink "/proc/$pid/cwd")"
+  [[ "$arg" == "$HOME" ]] && arg='home'
 else
   name="$name "
 fi
