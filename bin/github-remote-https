@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -eu
+
+url=$(git remote get-url github)
+git remote add github-https "${url/git@github.com:/https://github.com/}"
+git remote remove github
